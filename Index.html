@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vivacity Institute — 25 Math Advance Mock (Bilingual)</title>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #0f172a; color: #f8fafc; }
+    .wrap { max-width: 780px; margin: 16px auto; padding: 12px; }
+    .card { background: #1e293b; border-radius: 14px; padding: 16px; }
+    .top { position: sticky; top: 0; z-index: 10; background: #1e293b; display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid #334155; padding: 10px 0 12px; }
+    .meta { font-size: 13px; color: #cbd5e1; margin-top: 3px; }
+    .timer { font-size: 20px; font-weight: 800; background: #0f172a; padding: 8px 12px; border-radius: 10px; border: 1px solid #334155; white-space: nowrap; }
+    .qbox { margin-top: 16px; padding-top: 14px; border-top: 1px dashed #334155; }
+    .q-title { margin: 0 0 10px; font-size: 16px; line-height: 1.5; }
+    .bn-sub { display: block; margin-top: 5px; font-size: 14px; font-weight: 400; color: #cbd5e1; }
+    .opt { display: block; width: 100%; text-align: left; margin: 8px 0; padding: 12px; border-radius: 9px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 15px; line-height: 1.4; }
+    .opt-bn { display: block; margin-top: 4px; font-size: 13px; color: #94a3b8; }
+    .opt:disabled { opacity: 0.85; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .btn { padding: 12px 16px; border: 0; border-radius: 9px; font-weight: 700; font-size: 15px; }
+    .btn-submit { background: #22c55e; color: #052e16; }
+    .btn-submit:disabled { background: #475569; color: #cbd5e1; }
+    .btn-reset { background: #334155; color: #f8fafc; }
+    .result { margin-top: 16px; padding: 14px; border-radius: 10px; background: #0f172a; border: 1px solid #334155; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="top">
+        <div>
+          <h2 style="margin:0;font-size:20px;">Vivacity Institute</h2>
+          <div class="meta">25 Math Advance Mock • 15:00 • +2 / -0.5</div>
+        </div>
+        <div class="timer" id="timer">15:00</div>
+      </div>
+      <div id="quiz"></div>
+      <div class="actions">
+        <button class="btn btn-submit" id="submitBtn">Submit Test</button>
+        <button class="btn btn-reset" id="resetBtn" type="button">Reset Test</button>
+      </div>
+      <div id="result" class="result" style="display:none;"></div>
+    </div>
+  </div>
+  <script>
+    const DURATION_SEC = 15 * 60;
+    const POS_MARK = 2;
+    const NEG_MARK = 0.5;
+
+    const rawQuestions = `
+Q: If $x + \\frac{1}{x} = 3$, find the value of $x^5 + \\frac{1}{x^5}$.
+Q_BN: যদি $x + \\frac{1}{x} = 3$ হয়, তবে $x^5 + \\frac{1}{x^5}$-এর মান কত?
+A: 123
+A_BN: ১২৩
+B: 110
+B_BN: ১১০
+C: 141
+C_BN: ১৪১
+D: 126
+D_BN: ১২৬
+ANS: A
+
+Q: If $a + b + c = 0$, what is the value of $\\frac{a^2}{bc} + \\frac{b^2}{ca} + \\frac{c^2}{ab}$?
+Q_BN: যদি $a + b + c = 0$ হয়, তবে $\\frac{a^2}{bc} + \\frac{b^2}{ca} + \\frac{c^2}{ab}$-এর মান কত?
+A: 0
+A_BN: ০
+B: 1
+B_BN: ১
+C: 3
+C_BN: ৩
+D: -3
+D_BN: -৩
+ANS: C
+
+Q: Find the number of real roots of the equation $x^2 - 5\vert{}x\vert{} + 6 = 0$.
+Q_BN: $x^2 - 5\vert{}x\vert{} + 6 = 0$ সমীকরণের বাস্তব মূলের সংখ্যা কত?
+A: 2
+A_BN: ২
+B: 3
+B_BN: ৩
+C: 4
+C_BN: ৪
+D: 0
+D_BN: ০
+ANS: C
+
+Q: What is the remainder when $2^{100}$ is divided by $7$?
+Q_BN: $2^{100}$-কে $7$ দিয়ে ভাগ করলে ভাগশেষ কত হবে?
+A: 1
+A_BN: ১
+B: 2
+B_BN: ২
+C: 4
+C_BN: ৪
+D: 6
+D_BN: ৬
+ANS: B
+
+Q: Find the last two digits of $3^{400}$.
+Q_BN: $3^{400}$-এর শেষ দুটি অঙ্ক কত?
+A: 01
+A_BN: ০১
+B: 21
+B_BN: ২১
+C: 41
+C_BN: ৪১
+D: 81
+D_BN: ৮১
+ANS: A
+
+Q: If $\\sin\\theta + \\cos\\theta = \\sqrt{2}$, find the value of $\\sin^6\\theta + \\cos^6\\theta$.
+Q_BN: যদি $\\sin\\theta + \\cos\\theta = \\sqrt{2}$ হয়, তবে $\\sin^6\\theta + \\cos^6\\theta$-এর মান কত?
+A: $\\frac{1}{2}$
+A_BN: $\\frac{1}{2}$
+B: $\\frac{1}{4}$
+B_BN: $\\frac{1}{4}$
+C: $\\frac{3}{4}$
+C_BN: $\\frac{3}{4}$
+D: $1$
+D_BN: $1$
+ANS: B
+
+Q: Evaluate $\\tan 1^\\circ \\tan 2^\\circ \\tan 3^\\circ \\cdots \\tan 89^\\circ$.
+Q_BN: $\\tan 1^\\circ \\tan 2^\\circ \\tan 3^\\circ \\cdots \\tan 89^\\circ$-এর মান নির্ণয় করো।
+A: 0
+A_BN: ০
+B: 1
+B_BN: ১
+C: $\\sqrt{3}$
+C_BN: $\\sqrt{3}$
+D: Undefined
+D_BN: অসংজ্ঞাত
+ANS: B
+
+Q: In $\\triangle ABC$, $AD$ is the internal angle bisector of $\\angle A$. If $AB = 10$, $AC = 6$, and $BC = 8$, find $BD$.
+Q_BN: $\\triangle ABC$-এ $AD$ হলো $\\angle A$-এর অন্তঃসমদ্বিখণ্ডক। $AB = 10$, $AC = 6$ এবং $BC = 8$ হলে $BD$-এর দৈর্ঘ্য কত?
+A: 3
+A_BN: ৩
+B: 4
+B_BN: ৪
+C: 5
+C_BN: ৫
+D: 6
+D_BN: ৬
+ANS: C
+
+Q: Two circles of radii $5\\text{ cm}$ and $3\\text{ cm}$ touch each other externally. Find the length of their direct common tangent.
+Q_BN: $5\\text{ cm}$ এবং $3\\text{ cm}$ ব্যাসার্ধের দুটি বৃত্ত পরস্পরকে বহিঃস্পর্শ করলে তাদের সরল সাধারণ স্পর্শকের দৈর্ঘ্য কত?
+A: $2\\sqrt{15}\\text{ cm}$
+A_BN: $2\\sqrt{15}\\text{ cm}$
+B: $4\\sqrt{15}\\text{ cm}$
+B_BN: $4\\sqrt{15}\\text{ cm}$
+C: $8\\text{ cm}$
+C_BN: $8\\text{ cm}$
+D: $16\\text{ cm}$
+D_BN: $16\\text{ cm}$
+ANS: A
+
+Q: A cyclic quadrilateral $ABCD$ has $\\angle A = 65^\\circ$ and $\\angle B = 80^\\circ$. Find $\\angle D - \\angle C$.
+Q_BN: একটি বৃত্তস্থ চতুর্ভুজ $ABCD$-এর $\\angle A = 65^\\circ$ এবং $\\angle B = 80^\\circ$ হলে $\\angle D - \\angle C$-এর মান কত?
+A: $10^\\circ$
+A_BN: $10^\\circ$
+B: $15^\\circ$
+B_BN: $15^\\circ$
+C: $20^\\circ$
+C_BN: $20^\\circ$
+D: $25^\\circ$
+D_BN: $25^\\circ$
+ANS: B
+
+Q: Find the maximum value of $3\\sin x + 4\\cos x + 10$.
+Q_BN: $3\\sin x + 4\\cos x + 10$-এর সর্বোচ্চ মান কত?
+A: 13
+A_BN: ১৩
+B: 14
+B_BN: ১৪
+C: 15
+C_BN: ১৫
+D: 17
+D_BN: ১৭
+ANS: C
+
+Q: If $\\log_{10} 2 = 0.3010$, how many digits are in $2^{50}$?
+Q_BN: $\\log_{10} 2 = 0.3010$ হলে $2^{50}$-এ মোট কয়টি অঙ্ক আছে?
+A: 15
+A_BN: ১৫
+B: 16
+B_BN: ১৬
+C: 17
+C_BN: ১৭
+D: 14
+D_BN: ১৪
+ANS: B
+
+Q: Find the number of trailing zeros in $125!$.
+Q_BN: $125!$-এর শেষে কয়টি শূন্য আছে?
+A: 24
+A_BN: ২৪
+B: 28
+B_BN: ২৮
+C: 30
+C_BN: ৩০
+D: 31
+D_BN: ৩১
+ANS: D
+
+Q: If the roots of $x^2 - px + q = 0$ differ by $1$, then which relation holds?
+Q_BN: $x^2 - px + q = 0$ সমীকরণের মূলদ্বয়ের পার্থক্য $1$ হলে কোন সম্পর্কটি সঠিক?
+A: $p^2 - 4q = 1$
+A_BN: $p^2 - 4q = 1$
+B: $p^2 + 4q = 1$
+B_BN: $p^2 + 4q = 1$
+C: $q^2 - 4p = 1$
+C_BN: $q^2 - 4p = 1$
+D: $p^2 - 4q = -1$
+D_BN: $p^2 - 4q = -1$
+ANS: A
+
+Q: Find the sum of all positive divisors of $360$.
+Q_BN: $360$-এর সব
